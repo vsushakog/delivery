@@ -1,7 +1,4 @@
 /.idea
-/DeliveryApp.Api/bin
-/DeliveryApp.Api/obj
-/DeliveryApp.Core/bin
-/DeliveryApp.Core/obj
-/DeliveryApp.Infrastructure/obj
-/DeliveryApp.Infrastructure/bin
+*/bin
+*/obj
+Delivery.sln.DotSettings.user
