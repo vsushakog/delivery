@@ -1,4 +1,5 @@
 ﻿using CSharpFunctionalExtensions;
+using DeliveryApp.Core.Domain.SharedKernel;
 using SharedLibrary;
 
 namespace DeliveryApp.Core.Domain.Model.CourierAggregate;
@@ -13,7 +14,7 @@ public class StoragePlace : Entity<Guid>
     /// <summary>
     /// Допустимый объем
     /// </summary>
-    public int TotalVolume { get; init; }
+    public Volume TotalVolume { get; init; }
 
     /// <summary>
     /// Идентификатор заказа, который храниться в месте хранения
@@ -32,7 +33,7 @@ public class StoragePlace : Entity<Guid>
     /// <param name="name">Название места хранения</param>
     /// <param name="totalVolume"> Допустимый объем</param>
     /// <param name="orderId">Идентификатор заказа, который храниться в месте хранения</param>
-    private StoragePlace(Guid id, string name, int totalVolume, Guid? orderId) : base(id)
+    private StoragePlace(Guid id, string name, Volume totalVolume, Guid? orderId) : base(id)
     {
         Name = name;
         TotalVolume = totalVolume;
@@ -46,13 +47,10 @@ public class StoragePlace : Entity<Guid>
     /// <param name="totalVolume"> Допустимый объем</param>
     /// <param name="orderId">Идентификатор заказа, который храниться в месте хранения</param>
     /// <returns></returns>
-    public static Result<StoragePlace, Error> Create(string name, int totalVolume, Guid? orderId)
+    public static Result<StoragePlace, Error> Create(string name, Volume totalVolume, Guid? orderId)
     {
         if (string.IsNullOrWhiteSpace(name))
             return Error.EmptyStringValue(nameof(name));
-
-        if (totalVolume <= 0)
-            return Error.NumberCannotBeNegative(nameof(totalVolume));
 
         return new StoragePlace(Guid.NewGuid(), name, totalVolume, orderId);
     }
@@ -62,7 +60,7 @@ public class StoragePlace : Entity<Guid>
     /// </summary>
     /// <param name="volume">Размер заказа</param>
     /// <returns><see langword="true"/> если заказ помещается, иначе <see langword="false"/></returns>
-    public bool CanStore(int volume)
+    public Result<bool, Error> CanStore(Volume volume)
     {
         return !OrderId.HasValue && TotalVolume >= volume;
     }
@@ -73,9 +71,13 @@ public class StoragePlace : Entity<Guid>
     /// <param name="orderId">Id заказа</param>
     /// <param name="volume">Размер заказа</param>
     /// <returns><see cref="Error"/> в случае ошибки</returns>
-    public UnitResult<Error> Store(Guid orderId, int volume)
+    public UnitResult<Error> Store(Guid orderId, Volume volume)
     {
-        if (!CanStore(volume))
+        var canStore = CanStore(volume);
+        if (canStore.IsFailure)
+            return canStore.Error;
+        
+        if (!canStore.Value)
             return Errors.NotEnoughStorageCapacity();
         
         OrderId = orderId;

@@ -1,5 +1,8 @@
 ﻿using DeliveryApp.Core.Domain.Model.CourierAggregate;
+using DeliveryApp.Core.Domain.Model.OrderAggregate;
+using DeliveryApp.Core.Domain.SharedKernel;
 using FluentAssertions;
+using SharedLibrary;
 using Xunit;
 
 namespace Tests.Domain.CourierAggregate;
@@ -8,19 +11,19 @@ public class StoragePlaceShould
 {
     public static IEnumerable<object[]> GetStoragePlaces()
     {
-        yield return ["рюкзак", 1, null];
-        yield return ["багажник", 1, Guid.NewGuid()];
+        yield return ["рюкзак", Volume.Create(1).Value, null];
+        yield return ["багажник", Volume.Create(1).Value, Guid.NewGuid()];
     }
 
     public static IEnumerable<object[]> GetStoreErrors()
     {
-        yield return [1, null, 2];
-        yield return [2, Guid.NewGuid(), 1];
+        yield return [Volume.Create(1).Value, null, Volume.Create(2).Value];
+        yield return [Volume.Create(2).Value, Guid.NewGuid(), Volume.Create(1).Value];
     }
 
     [Theory]
     [MemberData(nameof(GetStoragePlaces))]
-    public void BeCreated(string name, int totalVolume, Guid? orderId)
+    public void BeCreated(string name, Volume totalVolume, Guid? orderId)
     {
         // Act
         var storagePlace = StoragePlace.Create(name, totalVolume, orderId);
@@ -32,55 +35,62 @@ public class StoragePlaceShould
         storagePlace.Value.OrderId.Should().Be(orderId);
     }
     
-    [Theory]
-    [InlineData("", 11, "empty.string.value")]
-    [InlineData("test", 0, "number.cannot.be.negative")]
-    [InlineData("test", -1, "number.cannot.be.negative")]
-    public void ReturnError(string name, int totalVolume, string errorCode)
+    [Fact]
+    public void ReturnErrorOnCreate()
     {
+        // Arrange
+        var totalVolume = Volume.Create(11).Value;
+        
         // Act
-        var storagePlace = StoragePlace.Create(name, totalVolume, null);
+        var storagePlace = StoragePlace.Create(String.Empty, totalVolume, null);
 
         // Assert 
         storagePlace.IsFailure.Should().BeTrue();
-        storagePlace.Error.Code.Should().Be(errorCode);
+        storagePlace.Error.Should().Be(Error.EmptyStringValue("name"));
     }
 
     [Fact]
     public void ReturnTrueToCanStoreIfEmpty()
     {
         // Arrange
-        var storagePlace = StoragePlace.Create("test", 1, null);
+        var volume = Volume.Create(1).Value;
+        var storagePlace = StoragePlace.Create("test", volume, null);
         
         // Act
-        var canStore = storagePlace.Value.CanStore(1);
+        var canStore = storagePlace.Value.CanStore(volume);
         
         // Assert 
-        canStore.Should().BeTrue();
+        canStore.IsFailure.Should().BeFalse();
+        canStore.Value.Should().BeTrue();
     }
     
     [Fact]
     public void ReturnFalseToCanStoreIfNotEmpty()
     {
         // Arrange
-        var storagePlace = StoragePlace.Create("test", 10, Guid.NewGuid());
+        var volume = Volume.Create(10).Value;
+        var orderVolume = Volume.Create(1).Value;
+        var storagePlace = StoragePlace.Create("test", volume, Guid.NewGuid());
         
         // Act
-        var canStore = storagePlace.Value.CanStore(1);
+        var canStore = storagePlace.Value.CanStore(orderVolume);
         
         // Assert 
-        canStore.Should().BeFalse();
+        canStore.IsFailure.Should().BeFalse();
+        canStore.Value.Should().BeFalse();
     }
     
     [Fact]
     public void CanStore()
     {
         // Arrange
-        var storagePlace = StoragePlace.Create("test", 10, null);
+        var volume = Volume.Create(10).Value;
+        var orderVolume = Volume.Create(1).Value;
+        var storagePlace = StoragePlace.Create("test", volume, null);
         var orderId = Guid.NewGuid();
         
         // Act
-        var storeResult = storagePlace.Value.Store(orderId, 2);
+        var storeResult = storagePlace.Value.Store(orderId, orderVolume);
         
         // Assert 
         storeResult.IsSuccess.Should().BeTrue();
@@ -90,7 +100,7 @@ public class StoragePlaceShould
     
     [Theory]
     [MemberData(nameof(GetStoreErrors))]
-    public void ReturnErrorOnStore(int totalVolume, Guid? orderId, int orderVolume)
+    public void ReturnErrorOnStore(Volume totalVolume, Guid? orderId, Volume orderVolume)
     {
         // Arrange
         var storagePlace = StoragePlace.Create("test", totalVolume, orderId);
@@ -100,14 +110,15 @@ public class StoragePlaceShould
         
         // Assert 
         storeResult.IsSuccess.Should().BeFalse();
-        storeResult.Error.Code.Should().Be("not.enough.storage.capacity");
+        storeResult.Error.Should().Be(StoragePlace.Errors.NotEnoughStorageCapacity());
     }
 
     [Fact]
     public void CanClear()
     {
         // Arrange
-        var storagePlace = StoragePlace.Create("test", 10, Guid.NewGuid());
+        var volume = Volume.Create(10).Value;
+        var storagePlace = StoragePlace.Create("test", volume, Guid.NewGuid());
         
         // Act
         var clearResult = storagePlace.Value.Clear();
@@ -121,7 +132,8 @@ public class StoragePlaceShould
     public void ReturnErrorWhenClearEmptyStorage()
     {
         // Arrange
-        var storagePlace = StoragePlace.Create("test", 10, null);
+        var volume = Volume.Create(10).Value;
+        var storagePlace = StoragePlace.Create("test", volume, null);
         
         // Act
         var clearResult = storagePlace.Value.Clear();
@@ -135,7 +147,8 @@ public class StoragePlaceShould
     public void ReturnTrueIfNotEmpty()
     {
         // Arrange
-        var storagePlace = StoragePlace.Create("test", 10, Guid.NewGuid());
+        var volume = Volume.Create(10).Value;
+        var storagePlace = StoragePlace.Create("test", volume, Guid.NewGuid());
         
         // Act
         var isOccupied = storagePlace.Value.IsOccupied();
@@ -148,7 +161,8 @@ public class StoragePlaceShould
     public void ReturnFalseIfEmpty()
     {
         // Arrange
-        var storagePlace = StoragePlace.Create("test", 10, null);
+        var volume = Volume.Create(10).Value;
+        var storagePlace = StoragePlace.Create("test", volume, null);
         
         // Act
         var isOccupied = storagePlace.Value.IsOccupied();
