@@ -9,12 +9,12 @@ public class Location : ValueObject
     /// <summary>
     /// Координата X
     /// </summary>
-    public int X { get; set; }
+    public int X { get; init; }
     
     /// <summary>
     /// Координата Y
     /// </summary>
-    public int Y { get; set; }
+    public int Y { get; init; }
     
     /// <summary>
     /// Ctr
@@ -55,7 +55,7 @@ public class Location : ValueObject
     /// </summary>
     /// <param name="destination">Пункт назначения</param>
     /// <returns>Расстояние</returns>
-    public int CalculateDistanceTo(Location destination) 
+    public Result<int, Error> CalculateDistanceTo(Location destination) 
         => Math.Abs(X - destination.X) + Math.Abs(Y - destination.Y);
 
     protected override IEnumerable<IComparable> GetEqualityComponents()

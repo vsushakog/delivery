@@ -103,6 +103,6 @@ public class LocationShould
         var distance = departure.Value.CalculateDistanceTo(destination.Value);
         
         // Assert 
-        distance.Should().Be(expectedDistance);
+        distance.Value.Should().Be(expectedDistance);
     }
 }
