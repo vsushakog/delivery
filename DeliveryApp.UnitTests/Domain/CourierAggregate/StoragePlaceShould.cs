@@ -9,30 +9,26 @@ namespace Tests.Domain.CourierAggregate;
 
 public class StoragePlaceShould
 {
-    public static IEnumerable<object[]> GetStoragePlaces()
-    {
-        yield return ["рюкзак", Volume.Create(1).Value, null];
-        yield return ["багажник", Volume.Create(1).Value, Guid.NewGuid()];
-    }
-
     public static IEnumerable<object[]> GetStoreErrors()
     {
         yield return [Volume.Create(1).Value, null, Volume.Create(2).Value];
         yield return [Volume.Create(2).Value, Guid.NewGuid(), Volume.Create(1).Value];
     }
 
-    [Theory]
-    [MemberData(nameof(GetStoragePlaces))]
-    public void BeCreated(string name, Volume totalVolume, Guid? orderId)
+    [Fact]
+    public void BeCreated()
     {
+        var name = "рюкзак";
+        var totalVolume = Volume.Create(1).Value;
+        
         // Act
-        var storagePlace = StoragePlace.Create(name, totalVolume, orderId);
+        var storagePlace = StoragePlace.Create(name, totalVolume);
 
         // Assert 
         storagePlace.IsFailure.Should().BeFalse();
         storagePlace.Value.Name.Should().Be(name);
         storagePlace.Value.TotalVolume.Should().Be(totalVolume);
-        storagePlace.Value.OrderId.Should().Be(orderId);
+        storagePlace.Value.OrderId.Should().BeNull();
     }
     
     [Fact]
@@ -42,7 +38,7 @@ public class StoragePlaceShould
         var totalVolume = Volume.Create(11).Value;
         
         // Act
-        var storagePlace = StoragePlace.Create(String.Empty, totalVolume, null);
+        var storagePlace = StoragePlace.Create(String.Empty, totalVolume);
 
         // Assert 
         storagePlace.IsFailure.Should().BeTrue();
@@ -54,7 +50,7 @@ public class StoragePlaceShould
     {
         // Arrange
         var volume = Volume.Create(1).Value;
-        var storagePlace = StoragePlace.Create("test", volume, null);
+        var storagePlace = StoragePlace.Create("test", volume);
         
         // Act
         var canStore = storagePlace.Value.CanStore(volume);
@@ -70,9 +66,10 @@ public class StoragePlaceShould
         // Arrange
         var volume = Volume.Create(10).Value;
         var orderVolume = Volume.Create(1).Value;
-        var storagePlace = StoragePlace.Create("test", volume, Guid.NewGuid());
+        var storagePlace = StoragePlace.Create("test", volume);
         
         // Act
+        storagePlace.Value.Store(Guid.NewGuid(), Volume.Create(1).Value);
         var canStore = storagePlace.Value.CanStore(orderVolume);
         
         // Assert 
@@ -86,7 +83,7 @@ public class StoragePlaceShould
         // Arrange
         var volume = Volume.Create(10).Value;
         var orderVolume = Volume.Create(1).Value;
-        var storagePlace = StoragePlace.Create("test", volume, null);
+        var storagePlace = StoragePlace.Create("test", volume);
         var orderId = Guid.NewGuid();
         
         // Act
@@ -103,9 +100,12 @@ public class StoragePlaceShould
     public void ReturnErrorOnStore(Volume totalVolume, Guid? orderId, Volume orderVolume)
     {
         // Arrange
-        var storagePlace = StoragePlace.Create("test", totalVolume, orderId);
+        var storagePlace = StoragePlace.Create("test", totalVolume);
         
         // Act
+        if (orderId.HasValue)
+            storagePlace.Value.Store(Guid.NewGuid(), orderVolume);
+                
         var storeResult = storagePlace.Value.Store(Guid.NewGuid(), orderVolume);
         
         // Assert 
@@ -118,9 +118,10 @@ public class StoragePlaceShould
     {
         // Arrange
         var volume = Volume.Create(10).Value;
-        var storagePlace = StoragePlace.Create("test", volume, Guid.NewGuid());
+        var storagePlace = StoragePlace.Create("test", volume);
         
         // Act
+        storagePlace.Value.Store(Guid.NewGuid(), volume);
         var clearResult = storagePlace.Value.Clear();
         
         // Assert 
@@ -133,7 +134,7 @@ public class StoragePlaceShould
     {
         // Arrange
         var volume = Volume.Create(10).Value;
-        var storagePlace = StoragePlace.Create("test", volume, null);
+        var storagePlace = StoragePlace.Create("test", volume);
         
         // Act
         var clearResult = storagePlace.Value.Clear();
@@ -148,9 +149,10 @@ public class StoragePlaceShould
     {
         // Arrange
         var volume = Volume.Create(10).Value;
-        var storagePlace = StoragePlace.Create("test", volume, Guid.NewGuid());
+        var storagePlace = StoragePlace.Create("test", volume);
         
         // Act
+        storagePlace.Value.Store(Guid.NewGuid(), volume);
         var isOccupied = storagePlace.Value.IsOccupied();
         
         // Assert 
@@ -162,7 +164,7 @@ public class StoragePlaceShould
     {
         // Arrange
         var volume = Volume.Create(10).Value;
-        var storagePlace = StoragePlace.Create("test", volume, null);
+        var storagePlace = StoragePlace.Create("test", volume);
         
         // Act
         var isOccupied = storagePlace.Value.IsOccupied();

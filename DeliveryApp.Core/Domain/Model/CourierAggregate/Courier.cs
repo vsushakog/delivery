@@ -60,7 +60,7 @@ public class Courier : Aggregate<Guid>
             return volume.Error;
         
         var storagePlace = 
-            StoragePlace.Create("Сумка", volume.Value, null);
+            StoragePlace.Create("Сумка", volume.Value);
         
         if (storagePlace.IsFailure)
             return storagePlace.Error;
@@ -76,7 +76,7 @@ public class Courier : Aggregate<Guid>
     /// <returns></returns>
     public UnitResult<Error> AddStoragePlace(string name, Volume volume)
     {
-        var storagePlace = StoragePlace.Create(name, volume, null);
+        var storagePlace = StoragePlace.Create(name, volume);
         if (storagePlace.IsFailure)
             return storagePlace.Error;
         

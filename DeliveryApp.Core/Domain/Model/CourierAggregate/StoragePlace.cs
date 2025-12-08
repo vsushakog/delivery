@@ -32,12 +32,10 @@ public class StoragePlace : Entity<Guid>
     /// <param name="id">Идентификатор</param>
     /// <param name="name">Название места хранения</param>
     /// <param name="totalVolume"> Допустимый объем</param>
-    /// <param name="orderId">Идентификатор заказа, который храниться в месте хранения</param>
-    private StoragePlace(Guid id, string name, Volume totalVolume, Guid? orderId) : base(id)
+    private StoragePlace(Guid id, string name, Volume totalVolume) : base(id)
     {
         Name = name;
         TotalVolume = totalVolume;
-        OrderId = orderId;
     }
 
     /// <summary>
@@ -45,14 +43,13 @@ public class StoragePlace : Entity<Guid>
     /// </summary>
     /// <param name="name">Название места хранения</param>
     /// <param name="totalVolume"> Допустимый объем</param>
-    /// <param name="orderId">Идентификатор заказа, который храниться в месте хранения</param>
     /// <returns></returns>
-    public static Result<StoragePlace, Error> Create(string name, Volume totalVolume, Guid? orderId)
+    public static Result<StoragePlace, Error> Create(string name, Volume totalVolume)
     {
         if (string.IsNullOrWhiteSpace(name))
             return Error.EmptyStringValue(nameof(name));
 
-        return new StoragePlace(Guid.NewGuid(), name, totalVolume, orderId);
+        return new StoragePlace(Guid.NewGuid(), name, totalVolume);
     }
 
     /// <summary>
