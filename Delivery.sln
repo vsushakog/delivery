@@ -10,6 +10,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeliveryApp.SharedLibrary",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeliveryApp.UnitTests", "DeliveryApp.UnitTests\DeliveryApp.UnitTests.csproj", "{1D5EC4A4-1009-4BE7-A86C-35EE05C707C1}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeliveryApp.IntegrationTests", "DeliveryApp.IntegrationTests\DeliveryApp.IntegrationTests.csproj", "{961DC9FB-1679-46A5-9223-2D58D765CD46}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -36,5 +38,9 @@ Global
 		{1D5EC4A4-1009-4BE7-A86C-35EE05C707C1}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1D5EC4A4-1009-4BE7-A86C-35EE05C707C1}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1D5EC4A4-1009-4BE7-A86C-35EE05C707C1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{961DC9FB-1679-46A5-9223-2D58D765CD46}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{961DC9FB-1679-46A5-9223-2D58D765CD46}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{961DC9FB-1679-46A5-9223-2D58D765CD46}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{961DC9FB-1679-46A5-9223-2D58D765CD46}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
